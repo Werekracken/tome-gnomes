@@ -152,7 +152,7 @@ Additionally for tinker gnomes:
 
 - Your golem can equip tinkers too!
 - Your golem can use steamsaws (you probably want to equip the golem with a steam generator)
-- Steamsaw Mastery is included in Golem Power for tinker gnomes
+- Steamsaw Mastery is included in Golem Power for tinker gnomes (each point of Golem Power gives your golem a point of Steamsaw Mastery)
 - Your golem can use both runes and implants
 
 ## Comments
