@@ -41,6 +41,9 @@ Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luac
 		self.alchemy_golem.unused_generics = 1
 		self.alchemy_golem.body = { INVEN = 1000, QS_MAINHAND = 1, QS_OFFHAND = 1, MAINHAND = 1, OFFHAND = 1, BODY=1, LITE = 1, HEAD = 1, CLOAK = 1, HANDS = 1, BELT = 1, FEET = 1, GEM={max = 2, stack_limit = 1} }
 		self.alchemy_golem.size_category = 3
+		-- Remember the stock trees so variant trees (Drolem, glass golem, ...) can be kept below.
+		local stock_types = self.alchemy_golem.talents_types or {}
+		local stock_mastery = self.alchemy_golem.talents_types_mastery or {}
 		self.alchemy_golem.talents_types = {
 			-- generics
 			["technique/conditioning"] = false,
@@ -55,6 +58,13 @@ Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luac
 			["golem/fighting"] = 0,
 			["golem/arcane"] = 0,
 		}
+		-- Keep any stock tree not set above, such as golem/drolem or golem/glass, with its original mastery.
+		for tt, known in pairs(stock_types) do
+			if self.alchemy_golem.talents_types[tt] == nil then
+				self.alchemy_golem.talents_types[tt] = known
+				self.alchemy_golem.talents_types_mastery[tt] = stock_mastery[tt] or 0
+			end
+		end
 
 		if self.descriptor.subrace == "Garden Gnome" then
 			self.alchemy_golem.power_source = {arcane=true, nature=true}
