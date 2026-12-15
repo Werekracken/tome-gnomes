@@ -2,19 +2,24 @@ name: Luacheck
 
 on: [pull_request]
 
+permissions:
+  contents: read
+
 jobs:
 
   luacheck:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@v7.0.1
+      with:
+        persist-credentials: false
     - name: Setup ‘lua’
-      uses: leafo/gh-actions-lua@v13
+      uses: leafo/gh-actions-lua@v13.1.0
       with:
         luaVersion: 5.3
     - name: Setup ‘luarocks’
-      uses: leafo/gh-actions-luarocks@v6
+      uses: leafo/gh-actions-luarocks@v6.1.1
     - name: Setup ‘luacheck’
       run: |
         luarocks install luacheck
