@@ -350,14 +350,14 @@ for i, bdata in ipairs(Birther.birth_descriptor_def.world) do
 end
 
 --superload Gnomes into special starting scenarios
-local demo_def = getBirthDescriptor("subclass", "Demonologist")
-local doom_def = getBirthDescriptor("subclass", "Doombringer")
+--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
+--Each class keeps its own start check; classes that are missing or have no start check are left alone.
+local function masqueradeAsHuman(class_name)
+	local def = getBirthDescriptor("subclass", class_name)
+	if not def or not def.copy or not def.copy.class_start_check then return end
+	local old_start = def.copy.class_start_check
 
-if demo_def then
-	local old_start = demo_def.copy.class_start_check
-
-	--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
-	local function new_start(self)
+	def.copy.class_start_check = function(self)
 		local real_race = self.descriptor.race
 		if real_race == "Gnome" then
 			self.descriptor.race = "Human"
@@ -365,30 +365,12 @@ if demo_def then
 		old_start(self)
 		self.descriptor.race = real_race
 	end
-
-	demo_def.copy.class_start_check = new_start
-	doom_def.copy.class_start_check = new_start
 end
 
-local writhe_def = getBirthDescriptor("subclass", "Writhing One")
-local coe_def = getBirthDescriptor("subclass", "Cultist of Entropy")
-
-if writhe_def then
-	local old_start = writhe_def.copy.class_start_check
-
-	--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
-	local function new_start(self)
-		local real_race = self.descriptor.race
-		if real_race == "Gnome" then
-			self.descriptor.race = "Human"
-		end
-		old_start(self)
-		self.descriptor.race = real_race
-	end
-
-	writhe_def.copy.class_start_check = new_start
-	coe_def.copy.class_start_check = new_start
-end
+masqueradeAsHuman("Demonologist") -- Ashes of Urh'Rok
+masqueradeAsHuman("Doombringer") -- Ashes of Urh'Rok
+masqueradeAsHuman("Writhing One") -- Forbidden Cults
+masqueradeAsHuman("Cultist of Entropy") -- Forbidden Cults
 
 --retrofits gnome support into EoR by (non-destructively) popping in a before_start check
 local orcs_def = getBirthDescriptor("world", "Orcs")
