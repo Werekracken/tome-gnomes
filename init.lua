@@ -1,7 +1,7 @@
 long_name = "Gnomes"
 short_name = "gnomes"
 for_module = "tome"
-version = {1,7,2}
+version = {1,7,6}
 addon_version = {2,1,0}
 weight = 2000
 author = {"Werekracken"}
