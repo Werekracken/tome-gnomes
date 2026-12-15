@@ -277,7 +277,6 @@ newBirthDescriptor {
 			{type="scroll", subtype="rune", name="phase door rune", ego_chance=-1000}
 		},
 		chooseCursedAuraTree = true,
-		start_check = function(self) self:learnTalent(self.T_TELEPORT_POINT_ZERO, true, nil, {no_unlearn=true}) end,
 	},
 	default_cosmetics = {
 		{"hairs", "Plum Hair 2"}, -- If the hair can't be used by males, no hair gets loaded and it makes him bald as intended.
