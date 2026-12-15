@@ -95,21 +95,27 @@ end
 local learn_old = Talents.talents_def.T_GOLEM_POWER.on_learn
 local unlearn_old = Talents.talents_def.T_GOLEM_POWER.on_unlearn
 
+-- Only a Tinker Gnome with a golem gets Steamsaw Mastery from Golem Power.
+-- NPCs can learn Golem Power too and may have no descriptor.
+local function tinkerGolem(self)
+	if self.descriptor and self.descriptor.subrace == "Tinker Gnome" then return self.alchemy_golem end
+end
+
 Talents.talents_def.T_GOLEM_POWER.on_learn = function(self, t)
 	learn_old(self, t)
-	if self.descriptor.subrace == "Tinker Gnome" then
-		self.alchemy_golem:learnTalent(Talents.T_STEAMSAW_MASTERY, true, nil, {no_unlearn=true})
+	local golem = tinkerGolem(self)
+	if golem then
+		golem:learnTalent(Talents.T_STEAMSAW_MASTERY, true, nil, {no_unlearn=true})
 	end
 end
+-- The stock on_unlearn already unlearns Refit Golem at level 0, so only the Steamsaw point is handled here.
 Talents.talents_def.T_GOLEM_POWER.on_unlearn = function(self, t)
 	-- Undo the point given in on_learn. Do it first, because unlearn_old can remove the golem at level 0.
-	if self.descriptor.subrace == "Tinker Gnome" and self.alchemy_golem then
-		self.alchemy_golem:unlearnTalent(Talents.T_STEAMSAW_MASTERY, nil, nil, {no_unlearn=true})
+	local golem = tinkerGolem(self)
+	if golem then
+		golem:unlearnTalent(Talents.T_STEAMSAW_MASTERY, nil, nil, {no_unlearn=true})
 	end
 	unlearn_old(self, t)
-	if self:getTalentLevelRaw(t) == 0 and not self.innate_alchemy_golem then
-		self:unlearnTalent(self.T_REFIT_GOLEM)
-	end
 end
 
 ---------------------------------------------
