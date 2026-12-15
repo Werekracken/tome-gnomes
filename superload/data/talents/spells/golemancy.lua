@@ -20,9 +20,7 @@
 local _M = loadPrevious(...)
 ---------------------------------------------
 
-require "engine.Game"
-
-invoke_golem_old = Talents.talents_def.T_REFIT_GOLEM.invoke_golem
+local invoke_golem_old = Talents.talents_def.T_REFIT_GOLEM.invoke_golem
 Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luacheck: ignore 212
 	invoke_golem_old(self, t)
 
@@ -79,14 +77,8 @@ Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luac
 			self.alchemy_golem.power_source = {arcane=true, steam=true}
 			self.alchemy_golem.inscription_restrictions = { ["inscriptions/runes"] = true, ["inscriptions/implants"] = true, }
 			self.alchemy_golem.can_tinker = {steamtech=1}
-			self.alchemy_golem.actor = {
-				resolvers.talents{
-					-- Steamsaw Mastery comes only from Golem Power points, see below.
-					[Talents.T_STEAM_POOL]=1,
-				},
-
-			}
-			self.alchemy_golem:resolve()
+			-- Steamsaw Mastery comes only from Golem Power points, see below.
+			self.alchemy_golem:learnTalent(Talents.T_STEAM_POOL, true)
 		end
 	end
 end
