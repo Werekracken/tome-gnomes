@@ -15,7 +15,7 @@ Ensorcelled Gnomes have magic skills.
 Tinker Gnomes have tinkers. (only available if you have Embers DLC enabled)
 Iron Gnomes have strength and constitution skills. (only available if you have Embers DLC enabled)
 Cursed gnomes have hate skills.
-Shady gnomes have cunning skills.
+Shifty gnomes have cunning skills.
 
 https://github.com/Werekracken/tome-gnomes
 
@@ -44,8 +44,8 @@ Ensorcelled gnomes
 Stat modifiers: +2 Magic, +2 Cunning
 
 Generic Trees:
-Spell / Divination
 Spell / Staff Combat
+Spell / Ensorcelled Utility
 
 --
 Cursed gnomes
@@ -57,7 +57,7 @@ cursed/cursed-form
 cursed/cursed-aura (optional)
 
 --
-Shady gnomes
+Shifty gnomes
 Stat modifiers: +2 Dexterity, +2 Cunning
 
 Generic trees:
