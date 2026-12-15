@@ -1,6 +1,6 @@
 newTalent{
-	name = "Magical Proficiency", short_name = "UTILITY_MAGICAL_PROFICIENCY",
-	type = {"spell/utility", 1},
+	name = "Magical Proficiency", short_name = "ENSORCELLED_UTILITY_MAGICAL_PROFICIENCY",
+	type = {"spell/ensorcelled-utility", 1},
     image = "talents/breath_control.png",
 	require = spells_req1,
 	points = 5,
@@ -21,42 +21,62 @@ newTalent{
 }
 
 newTalent{
-	name = "Water Jet", short_name = "UTILITY_WATER_JET",
-	type = {"spell/utility", 2},
+	name = "Water Jet", short_name = "ENSORCELLED_UTILITY_WATER_JET",
+	type = {"spell/ensorcelled-utility", 2},
     image = "talents/water_jet.png",
 	require = spells_req2,
 	points = 5,
-	mana = 20,
-	cooldown = 8,
+	mana = 15,
+	cooldown = 10,
 	range = 10,
 	direct_hit = true,
 	reflectable = true,
 	requires_target = true,
-	tactical = { DISABLE = { stun = 2 }, ATTACK = { COLD = 1 } },
+	tactical = { DISABLE = { stun = 1 }, ATTACK = { COLD = 1 } },
 	getDamage = function(self, t) return self:combatScale(self:combatSpellpower() * self:getTalentLevel(t), 12, 0, 65, 265, 0.67) end,
+	getWetDuration = function() return 4 end,
+	getStunChance = function(self, t) return self:combatTalentLimit(t, 60, 25, 50) end, -- Limit < 60%
+	-- Shorter than Blunt Thrust's 2-6 turns, since Water Jet is ranged and needs no staff.
+	getStunDuration = function(self, t) return math.floor(self:combatTalentScale(t, 2, 4)) end,
 	action = function(self, t)
 		local tg = {type="hit", range=self:getTalentRange(t), talent=t}
 		local x, y = self:getTarget(tg)
 		if not x or not y then return nil end
-		self:project(tg, x, y, DamageType.COLDSTUN, self:spellCrit(t.getDamage(self, t)), {type="freeze"})
+		local dam = self:spellCrit(t.getDamage(self, t))
+		local power = self:combatSpellpower()
+		-- Cold damage, always Wet, then a chance to stun.
+		-- Wet is applied first, so its halved stun immunity already counts for this stun.
+		self:project(tg, x, y, function(px, py)
+			DamageType:get(DamageType.COLD).projector(self, px, py, DamageType.COLD, dam)
+			local target = game.level.map(px, py, Map.ACTOR)
+			if not target or target.dead then return end
+			target:setEffect(target.EFF_WET, t.getWetDuration(self, t), {apply_power=power, min_dur=1})
+			if not rng.percent(t.getStunChance(self, t)) then return end
+			if target:canBe("stun") then
+				target:setEffect(target.EFF_STUNNED, t.getStunDuration(self, t), {apply_power=power})
+			else
+				game.logSeen(target, "%s resists the stun!", target:getName():capitalize())
+			end
+		end, nil, {type="freeze"})
 		game:playSoundNear(self, "talents/ice")
 		return true
 	end,
 	info = function(self, t)
-		return ([[Condenses ambient water on a target, inflicting %d cold damage and stunning it for 4 turns.
+		return ([[Condenses ambient water on a target, inflicting %d cold damage and drenching it, making it Wet for %d turns (halving its stun resistance).
+		It also has a %d%% chance to stun the target for %d turns.
 		The damage will increase with your Spellpower.]]):
-		format(damDesc(self, DamageType.COLD,t.getDamage(self, t)))
+		format(damDesc(self, DamageType.COLD, t.getDamage(self, t)), t.getWetDuration(self, t), t.getStunChance(self, t), t.getStunDuration(self, t))
 	end,
 }
 
 newTalent{
-    name = "Fire Push", short_name = "UTILITY_FIRE_PUSH",
+    name = "Fire Push", short_name = "ENSORCELLED_UTILITY_FIRE_PUSH",
     image = "talents/fire_push.png",
-	type = {"spell/utility", 3},
+	type = {"spell/ensorcelled-utility", 3},
 	require = spells_req3,
 	points = 5,
 	mana = 30,
-	cooldown = 8,
+	cooldown = 12,
 	range = 1,
 	reflectable = true,
 	requires_target = true,
@@ -74,14 +94,14 @@ newTalent{
 	info = function(self, t)
 		local damage = t.getDamage(self, t)
 		return ([[Pushes the target back 4 grids and does %d fire damage.
-		The damage will increase with your Spellpower.]]):format(damDesc(self, DamageType.FIREKNOCKBACK, damage))
+		The damage will increase with your Spellpower.]]):format(damDesc(self, DamageType.FIRE, damage))
 	end,
 }
 
 newTalent{
-	name = "Air Cushion", short_name = "UTILITY_AIR_CUSHION",
+	name = "Air Cushion", short_name = "ENSORCELLED_UTILITY_AIR_CUSHION",
     image = "talents/windtouched_speed.png",
-	type = {"spell/utility", 4},
+	type = {"spell/ensorcelled-utility", 4},
 	require = spells_req4,
 	points = 5,
 	mode = "sustained",

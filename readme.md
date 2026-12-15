@@ -8,7 +8,7 @@
     - [Generic trees](#generic-trees-1)
   - [Cursed gnomes](#cursed-gnomes)
     - [Generic trees](#generic-trees-2)
-  - [Shady gnomes](#shady-gnomes)
+  - [Shifty gnomes](#shifty-gnomes)
     - [Generic trees](#generic-trees-3)
   - [Tinker gnomes](#tinker-gnomes)
     - [Generic trees](#generic-trees-4)
@@ -27,13 +27,13 @@
 
 This addon for [Tales of Maj'Eyal](https://te4.org/) adds gnomes as a new race. They are a distant relative to dwarves and know the location of the Iron Council.
 
-Each subrace of gnome focuses on utility and survivability with 2 generic trees and 1 class tree, while trying not to use anything class defining in their class trees
+Each subrace of gnome focuses on utility and survivability with 2 generic trees, while trying not to use anything class defining.
 
 - Garden Gnomes have nature skills, but are not necessarily antimagic.
 - Ensorcelled Gnomes have magic skills.
 - Tinker Gnomes (only available if you have Embers DLC enabled) have tinkers.
 - Cursed gnomes have hate skills.
-- Shady gnomes have cunning skills.
+- Shifty gnomes have cunning skills.
 
 [Github](https://github.com/Werekracken/tome-gnomes)
 
@@ -67,8 +67,8 @@ Stat modifiers: +2 Magic, +2 Cunning
 
 ### Generic trees
 
-Spell / Divination
 Spell / Staff Combat
+Spell / Ensorcelled Utility
 
 ## Cursed gnomes
 
@@ -80,7 +80,7 @@ Cursed / Dark Sustenance
 Cursed / Cursed Form
 Cursed / Cursed Aura (optional)
 
-## Shady gnomes
+## Shifty gnomes
 
 Stat modifiers: +2 Dexterity, +2 Cunning
 

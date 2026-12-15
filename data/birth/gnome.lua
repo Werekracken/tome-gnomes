@@ -114,7 +114,7 @@ newBirthDescriptor {
 	name = "Ensorcelled Gnome",
 	desc = {
 		_t"Ensorcelled Gnomes are touched by the arcane. They are small, but have magic utilities and defenses.",
-		_t"They know Divination and Staff Combat.",
+		_t"They know Staff Combat and Ensorcelled Utility.",
 		_t"",
 		_t"#GOLD#Stat modifiers:#LIGHT_BLUE# +2 Magic, +2 Cunning",
 		_t"#GOLD#Life per level:#LIGHT_BLUE# 14",
@@ -122,8 +122,8 @@ newBirthDescriptor {
 	power_source = {arcane=true},
 	inc_stats = { mag=2, cun=2 },
 	talents_types = {
-		["spell/divination"]={true, 0.3},
 		["spell/staff-combat"]={true, 0.3},
+		["spell/ensorcelled-utility"]={true, 0.3},
 	},
 	copy = {
 		moddable_tile_base = "base_gnome.png",
@@ -277,7 +277,6 @@ newBirthDescriptor {
 			{type="scroll", subtype="rune", name="phase door rune", ego_chance=-1000}
 		},
 		chooseCursedAuraTree = true,
-		start_check = function(self) self:learnTalent(self.T_TELEPORT_POINT_ZERO, true, nil, {no_unlearn=true}) end,
 	},
 	default_cosmetics = {
 		{"hairs", "Plum Hair 2"}, -- If the hair can't be used by males, no hair gets loaded and it makes him bald as intended.
@@ -351,14 +350,14 @@ for i, bdata in ipairs(Birther.birth_descriptor_def.world) do
 end
 
 --superload Gnomes into special starting scenarios
-local demo_def = getBirthDescriptor("subclass", "Demonologist")
-local doom_def = getBirthDescriptor("subclass", "Doombringer")
+--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
+--Each class keeps its own start check; classes that are missing or have no start check are left alone.
+local function masqueradeAsHuman(class_name)
+	local def = getBirthDescriptor("subclass", class_name)
+	if not def or not def.copy or not def.copy.class_start_check then return end
+	local old_start = def.copy.class_start_check
 
-if demo_def then
-	local old_start = demo_def.copy.class_start_check
-
-	--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
-	local function new_start(self)
+	def.copy.class_start_check = function(self)
 		local real_race = self.descriptor.race
 		if real_race == "Gnome" then
 			self.descriptor.race = "Human"
@@ -366,30 +365,12 @@ if demo_def then
 		old_start(self)
 		self.descriptor.race = real_race
 	end
-
-	demo_def.copy.class_start_check = new_start
-	doom_def.copy.class_start_check = new_start
 end
 
-local writhe_def = getBirthDescriptor("subclass", "Writhing One")
-local coe_def = getBirthDescriptor("subclass", "Cultist of Entropy")
-
-if writhe_def then
-	local old_start = writhe_def.copy.class_start_check
-
-	--quietly masquerades us as a human so we can slip through the (awful and stupid) starting zone checks
-	local function new_start(self)
-		local real_race = self.descriptor.race
-		if real_race == "Gnome" then
-			self.descriptor.race = "Human"
-		end
-		old_start(self)
-		self.descriptor.race = real_race
-	end
-
-	writhe_def.copy.class_start_check = new_start
-	coe_def.copy.class_start_check = new_start
-end
+masqueradeAsHuman("Demonologist") -- Ashes of Urh'Rok
+masqueradeAsHuman("Doombringer") -- Ashes of Urh'Rok
+masqueradeAsHuman("Writhing One") -- Forbidden Cults
+masqueradeAsHuman("Cultist of Entropy") -- Forbidden Cults
 
 --retrofits gnome support into EoR by (non-destructively) popping in a before_start check
 local orcs_def = getBirthDescriptor("world", "Orcs")
