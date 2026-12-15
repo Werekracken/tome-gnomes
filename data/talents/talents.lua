@@ -11,8 +11,8 @@ spells_req_high3 = Talents.main_env.spells_req_high3
 spells_req_high4 = Talents.main_env.spells_req_high4
 spells_req_high5 = Talents.main_env.spells_req_high5
 
-if not Talents.talents_types_def["spell/utility"] then
-    newTalentType{ allow_random=true, no_silence=true, is_spell=true, type="spell/utility", name = _t"utility", description = _t"Utility spells." }
-    load("/data-gnomes/talents/spells/utility.lua")
+if not Talents.talents_types_def["spell/ensorcelled-utility"] then
+    newTalentType{ allow_random=true, generic=true, no_silence=true, is_spell=true, type="spell/ensorcelled-utility", name = _t"ensorcelled utility", description = _t"Utility spells known to Ensorcelled Gnomes." }
+    load("/data-gnomes/talents/spells/ensorcelled-utility.lua")
 end
 
