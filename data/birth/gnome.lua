@@ -114,7 +114,7 @@ newBirthDescriptor {
 	name = "Ensorcelled Gnome",
 	desc = {
 		_t"Ensorcelled Gnomes are touched by the arcane. They are small, but have magic utilities and defenses.",
-		_t"They know Divination and Staff Combat.",
+		_t"They know Staff Combat and Ensorcelled Utility.",
 		_t"",
 		_t"#GOLD#Stat modifiers:#LIGHT_BLUE# +2 Magic, +2 Cunning",
 		_t"#GOLD#Life per level:#LIGHT_BLUE# 14",
@@ -122,8 +122,8 @@ newBirthDescriptor {
 	power_source = {arcane=true},
 	inc_stats = { mag=2, cun=2 },
 	talents_types = {
-		["spell/divination"]={true, 0.3},
 		["spell/staff-combat"]={true, 0.3},
+		["spell/ensorcelled-utility"]={true, 0.3},
 	},
 	copy = {
 		moddable_tile_base = "base_gnome.png",

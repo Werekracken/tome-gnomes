@@ -44,8 +44,8 @@ Ensorcelled gnomes
 Stat modifiers: +2 Magic, +2 Cunning
 
 Generic Trees:
-Spell / Divination
 Spell / Staff Combat
+Spell / Ensorcelled Utility
 
 --
 Cursed gnomes
