@@ -2,7 +2,7 @@ long_name = "Gnomes"
 short_name = "gnomes"
 for_module = "tome"
 version = {1,7,6}
-addon_version = {2,1,0}
+addon_version = {2,1,1}
 weight = 2000
 author = {"Werekracken"}
 tags = {"Race", "race", "Gnomes", "gnomes", "Gnome", "gnome", "Tinker", "tinker", "garden", "ensorcelled"}
@@ -149,6 +149,7 @@ Changelog
 - v2.0.2 Added Iron Gnomes. Added the trees they get to their descriptions in the class selection so you have an idea of what you're getting before you choose them.
 - v2.0.3 Fix iron gnomes stat description, set starting steam generator and injectors on tinker gnome to be marked for transmutation, and take out safety net lines that prevent classes that don't start with golem from learning golemancy.
 - v2.1.0 Ensorcelled gnomes trade Divination for a new custom Ensorcelled Utility tree. Fix drolem and glass golem variants to keep their talent trees. Fix tinker gnome golems so they no longer start with a free point of Steamsaw Mastery: it now matches your points in Golem Power, like Staff Mastery, and taking points back out of Golem Power no longer leaves the golem with extra Steamsaw Mastery. Fix Doombringer and Cultist of Entropy gnomes so they use their own class start instead of the Demonologist's and Writhing One's.
+- v2.1.1 Updated for ToME 1.7.6.
 ]]
 overload = true
 superload = true
