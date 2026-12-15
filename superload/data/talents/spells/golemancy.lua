@@ -81,7 +81,7 @@ Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luac
 			self.alchemy_golem.can_tinker = {steamtech=1}
 			self.alchemy_golem.actor = {
 				resolvers.talents{
-					[Talents.T_STEAMSAW_MASTERY] = 1,
+					-- Steamsaw Mastery comes only from Golem Power points, see below.
 					[Talents.T_STEAM_POOL]=1,
 				},
 
@@ -102,6 +102,10 @@ Talents.talents_def.T_GOLEM_POWER.on_learn = function(self, t)
 	end
 end
 Talents.talents_def.T_GOLEM_POWER.on_unlearn = function(self, t)
+	-- Undo the point given in on_learn. Do it first, because unlearn_old can remove the golem at level 0.
+	if self.descriptor.subrace == "Tinker Gnome" and self.alchemy_golem then
+		self.alchemy_golem:unlearnTalent(Talents.T_STEAMSAW_MASTERY, nil, nil, {no_unlearn=true})
+	end
 	unlearn_old(self, t)
 	if self:getTalentLevelRaw(t) == 0 and not self.innate_alchemy_golem then
 		self:unlearnTalent(self.T_REFIT_GOLEM)
