@@ -34,7 +34,7 @@ newTalent{
 	requires_target = true,
 	tactical = { DISABLE = { stun = 1 }, ATTACK = { COLD = 1 } },
 	getDamage = function(self, t) return self:combatScale(self:combatSpellpower() * self:getTalentLevel(t), 12, 0, 65, 265, 0.67) end,
-	getWetDuration = function(self, t) return 4 end,
+	getWetDuration = function() return 4 end,
 	getStunChance = function(self, t) return self:combatTalentLimit(t, 60, 25, 50) end, -- Limit < 60%
 	-- Shorter than Blunt Thrust's 2-6 turns, since Water Jet is ranged and needs no staff.
 	getStunDuration = function(self, t) return math.floor(self:combatTalentScale(t, 2, 4)) end,
