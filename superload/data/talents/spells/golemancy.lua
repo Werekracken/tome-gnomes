@@ -24,8 +24,8 @@ local invoke_golem_old = Talents.talents_def.T_REFIT_GOLEM.invoke_golem
 Talents.talents_def.T_REFIT_GOLEM.invoke_golem = function(self, t, birth) --luacheck: ignore 212
 	invoke_golem_old(self, t)
 
-	if self.descriptor.race == "Gnome" then
-	--if game.party:findMember{main=true}.descriptor.race == "Gnome" then
+	-- Only gnomes get the gnomish golem. Actors without a descriptor (some NPCs) keep the stock golem.
+	if self.alchemy_golem and self.descriptor and self.descriptor.race == "Gnome" then
 		self.alchemy_golem.equipdoll = "gnolemdolly"
 		self.alchemy_golem.no_points_on_levelup = function(self) --luacheck: ignore 432
 			self.unused_stats = self.unused_stats + 2
