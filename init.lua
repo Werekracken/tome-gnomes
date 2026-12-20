@@ -2,7 +2,7 @@ long_name = "Gnomes"
 short_name = "gnomes"
 for_module = "tome"
 version = {1,7,6}
-addon_version = {2,1,1}
+addon_version = {2,1,2}
 weight = 2000
 author = {"Werekracken"}
 tags = {"Race", "race", "Gnomes", "gnomes", "Gnome", "gnome", "Tinker", "tinker", "garden", "ensorcelled"}
@@ -137,6 +137,7 @@ I'm aware there is another addon named "Let there be gnomes" which was last upda
 
 --
 Changelog
+- v2.1.2 Fixed tinkers being duplicated when attached from your inventory to your golem through "Interact with Golem". Fixed tinker auto-swap for your golem. Fixed visual effects not showing on your golem, such as the flames and sparks of Fiery Hands and Shock Hands and the fumes of a steam generator. Fixed the same visual effects and also gear not showing on a Glass Golem.
 - v2.1.1 Updated for ToME 1.7.6.
 - v2.1.0 Ensorcelled gnomes trade Divination for a new custom Ensorcelled Utility tree. Fix drolem and glass golem variants to keep their talent trees. Fix tinker gnome golems so they no longer start with a free point of Steamsaw Mastery: it now matches your points in Golem Power, like Staff Mastery, and taking points back out of Golem Power no longer leaves the golem with extra Steamsaw Mastery. Fix Doombringer and Cultist of Entropy gnomes so they use their own class start instead of the Demonologist's and Writhing One's.
 - v2.0.3 Fix iron gnomes stat description, set starting steam generator and injectors on tinker gnome to be marked for transmutation, and take out safety net lines that prevent classes that don't start with golem from learning golemancy.
@@ -148,7 +149,6 @@ Changelog
 - v1.0.2 Fixed some copy/paste errors between v1.0.0 and v.1.0.1.
 - v1.0.1 Fixed the Ensorcelled Gnomes spell/utility tree so it is properly disabled when silenced.
 - v1.0.0 Initial release of tinker, garden, and ensorcelled gnomes.
-- There is an issue with tinker gnome alchemist where using the "interact with golem" interface can duplicate tinkers. Auto-swap tinkers doesn't work correctly on the golem either. I'm not sure how to fix this...
 - Not a bug with this addon: demonologist tinker slots and demon slots don't play well together. The problem is not specific to the gnomes addon.
 ]]
 overload = true
