@@ -66,11 +66,13 @@ end
 --- Load the addon's birth descriptors.
 -- opts.embers: whether the Embers DLC is installed.
 -- opts.existing: descriptors from ToME and its DLCs, as existing[type][name].
--- Returns the addon's descriptors as defs[type][name], and the {type, name} pairs it looked up.
+-- Returns the addon's descriptors as defs[type][name], the {type, name} pairs it looked up, and the
+-- equipment dolls it defined.
 function M.loadBirth(opts)
 	opts = opts or {}
 	local defs, lookups, existing = {race = {}, subrace = {}}, {}, opts.existing or {}
-	local modules = {["engine.interface.ActorInventory"] = {equipdolls = {}}}
+	local equipdolls = {}
+	local modules = {["engine.interface.ActorInventory"] = {equipdolls = equipdolls}}
 	if opts.embers then modules["mod.class.OrcCampaign"] = {} end
 
 	M.load("data/birth/gnome.lua", M.env{
@@ -84,7 +86,19 @@ function M.loadBirth(opts)
 			return existing[type] and existing[type][name]
 		end,
 	})
-	return defs, lookups
+	return defs, lookups, equipdolls
+end
+
+--- The slots of a body that an equipment doll doesn't show in full. Players can't use those, and ToME
+-- stops with an error if the doll doesn't exist.
+function M.hiddenSlots(body, doll)
+	local hidden = {}
+	for slot, count in pairs(body) do
+		if type(count) == "table" then count = count.max end
+		-- The inventory isn't on the doll, and the second weapon set (QS_) shares the first one's place.
+		if slot ~= "INVEN" and not slot:match("^QS_") and #(doll.list[slot] or {}) ~= count then hidden[slot] = true end
+	end
+	return hidden
 end
 
 return M

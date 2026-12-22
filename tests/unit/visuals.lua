@@ -10,8 +10,9 @@ local function newClass(images)
 	local exists = {}
 	for _, image in ipairs(images or {}) do exists["/gfx/"..image] = true end
 	local class = engine.superloadActor({
-		updateModdableTile = function() end,
-		attachementSpot = function(self) return self.attachement_spots end,
+		-- ToME's own part builds the sprite's layers. Not all of them have an image.
+		updateModdableTile = function(self) self.add_mos = self.image and {{}, {image = self.image}} end,
+		attachementSpot = function(self, kind) return self.attachement_spots, kind end,
 	}, {
 		fs = {exists = function(path) return exists[path] or false end},
 		require = engine.requirer{["engine.Tiles"] = {prefix = "/gfx/"}},
@@ -20,25 +21,19 @@ local function newClass(images)
 	return class
 end
 
-local function imageAfterUpdate(tile, image, existing)
-	local actor = setmetatable({moddable_tile = tile, add_mos = {{image = image}}}, newClass(existing))
-	actor:updateModdableTile()
-	return actor.add_mos[1].image
-end
-
 function tests.test_glass_golem_images_are_found_in_their_subfolder()
 	local dir = "player/glass_golem/"
-	lu.assertEquals(imageAfterUpdate("glass_golem", dir.."saw.png", {dir.."embers/saw.png"}), dir.."embers/saw.png")
-	lu.assertEquals(imageAfterUpdate("glass_golem", dir.."dynamo.png", {dir.."special/dynamo.png"}), dir.."special/dynamo.png")
-end
-
-function tests.test_other_images_are_left_alone()
-	local dir = "player/glass_golem/"
-	-- Already in the right place, or missing everywhere.
-	lu.assertEquals(imageAfterUpdate("glass_golem", dir.."saw.png", {dir.."saw.png", dir.."embers/saw.png"}), dir.."saw.png")
-	lu.assertEquals(imageAfterUpdate("glass_golem", dir.."saw.png", {}), dir.."saw.png")
-	-- Another sprite.
-	lu.assertEquals(imageAfterUpdate("runic_golem", dir.."saw.png", {dir.."embers/saw.png"}), dir.."saw.png")
+	local class = newClass{dir.."embers/saw.png", dir.."special/dynamo.png", dir.."base.png"}
+	for image, expected in pairs{
+		["saw.png"] = "embers/saw.png",
+		["dynamo.png"] = "special/dynamo.png",
+		["base.png"] = "base.png", -- already in the right place
+	} do
+		local golem = setmetatable({moddable_tile = "glass_golem", image = dir..image}, class)
+		golem:updateModdableTile()
+		lu.assertEquals(golem.add_mos[2].image, dir..expected)
+	end
+	setmetatable({moddable_tile = "glass_golem"}, class):updateModdableTile() -- a sprite with no layers
 end
 
 function tests.test_gnomish_golems_get_attachment_spots_that_exist()
@@ -57,13 +52,15 @@ end
 
 function tests.test_other_actors_keep_their_own_attachment_spots()
 	local class = newClass()
-	local human = {descriptor = {race = "Human"}}
-	local golem = setmetatable({is_alchemist_golem = 1, summoner = human, moddable_tile = "runic_golem"}, class)
-	lu.assertNil(golem:attachementSpot("hand1"))
-
-	golem = setmetatable({is_alchemist_golem = 1, summoner = {descriptor = {race = "Gnome"}},
-		moddable_tile = "runic_golem", attachement_spots = "another_addon"}, class)
-	lu.assertEquals(golem:attachementSpot("hand1"), "another_addon")
+	local gnome, human = {descriptor = {race = "Gnome"}}, {descriptor = {race = "Human"}}
+	local function spots(summoner, own_spots)
+		local golem = {is_alchemist_golem = 1, summoner = summoner, moddable_tile = "runic_golem", attachement_spots = own_spots}
+		return {setmetatable(golem, class):attachementSpot("hand1")}
+	end
+	-- ToME gives golems none.
+	lu.assertEquals(spots(human), {nil, "hand1"})
+	lu.assertEquals(spots({}), {nil, "hand1"}) -- an NPC without a descriptor
+	lu.assertEquals(spots(gnome, "another_addon"), {"another_addon", "hand1"})
 end
 
 return tests

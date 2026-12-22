@@ -75,6 +75,31 @@ function tests.test_every_talent_and_tree_the_addon_names_exists()
 	lu.assertEquals(missing, {})
 end
 
+function tests.test_everything_a_new_gnome_starts_with_exists()
+	gamecode.need("orcs")
+	-- gamecode fails if there is no such file. Names such as orcs+town-kruk are a DLC's.
+	local function check(path, name)
+		local dlc, short = name:match("^(%w+)%+(.+)$")
+		if dlc then gamecode.dlc(dlc, "tome-"..dlc.."/data/"..path:format(short)) else gamecode.tome("data/"..path:format(name)) end
+	end
+	local orcs = {copy = {}}
+	local start = engine.loadBirth{existing = {world = {Orcs = orcs}}}.race.Gnome.copy
+	local kruk_start = {descriptor = {race = "Gnome"}}
+	orcs.copy.before_starting_zone(kruk_start)
+	for _, gnome in ipairs{start, kruk_start} do
+		check("zones/%s/zone.lua", gnome.starting_zone)
+		check("quests/%s.lua", gnome.starting_quest)
+	end
+
+	local inscriptions = {}
+	for name in gamecode.tome("data/talents/misc/inscriptions.lua"):gmatch('\n\tname = "([^"]+)"') do
+		inscriptions[name:upper():gsub(" ", "_")] = true -- as in ToME's newInscription
+	end
+	local f = assert(io.open("data/birth/gnome.lua"))
+	for name in f:read("*a"):gmatch('resolvers%.inscription%("([^"]+)"') do lu.assertTrue(inscriptions[name], name) end
+	f:close()
+end
+
 function tests.test_the_classes_with_a_special_start_still_have_one()
 	gamecode.need("ashes", "cults")
 	local births = gamecode.dlc("ashes", "tome-ashes-urhrok/data/birth")..gamecode.dlc("cults", "tome-cults/data/birth")

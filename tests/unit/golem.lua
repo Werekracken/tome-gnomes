@@ -1,10 +1,10 @@
--- The gnomish golem: who gets it, its talent trees, and Golem Power's Steamsaw Mastery.
+-- The gnomish golem: who gets it, its equipment slots and talent trees, its points when it levels up,
+-- and Golem Power's Steamsaw Mastery.
 
 local lu = require "vendor.luaunit"
 local engine = require "support.engine"
 
 local tests = {}
-local noop = function() end
 
 local function newGolem(props)
 	local golem = {
@@ -22,8 +22,14 @@ end
 local function talents(golem)
 	return engine.superloadGolemancy{
 		T_REFIT_GOLEM = {invoke_golem = function(self) self.alchemy_golem = golem end},
-		-- ToME removes the golem when the last point is taken out.
-		T_GOLEM_POWER = {on_learn = noop, on_unlearn = function(self) if self.last_point then self.alchemy_golem = nil end end},
+		-- ToME's own Golem Power creates the golem at the first point, improves it, and removes it with the last.
+		T_GOLEM_POWER = {
+			on_learn = function(self) self.power = (self.power or 0) + 1 end,
+			on_unlearn = function(self)
+				self.power = self.power - 1
+				if self.power == 0 then self.alchemy_golem = nil end
+			end,
+		},
 	}
 end
 
@@ -39,11 +45,27 @@ local function gnome(subrace) return {race = "Gnome", subrace = subrace} end
 
 function tests.test_gnomes_get_the_gnomish_golem()
 	local golem = invoke(gnome("Shifty Gnome"))
-	lu.assertEquals(golem.equipdoll, "gnolemdolly")
-	lu.assertEquals(golem.body.HEAD, 1)
+	lu.assertEquals(golem.body.HEAD, 1) -- one of the slots that the stock golem lacks
+	local equipdolls = {}
+	engine.load("data/gnolemdolly.lua", engine.env{
+		require = engine.requirer{["engine.interface.ActorInventory"] = {equipdolls = equipdolls}},
+	})
+	lu.assertEquals(engine.hiddenSlots(golem.body, equipdolls[golem.equipdoll]), {})
 	-- The stock trees start locked instead.
 	lu.assertIs(golem.talents_types["golem/fighting"], false)
 	lu.assertEquals(golem.talents_types_mastery["golem/fighting"], 0)
+end
+
+function tests.test_the_golem_gains_points_of_each_kind_as_it_levels_up()
+	local golem = invoke(gnome("Shifty Gnome"))
+	local kinds = {"unused_stats", "unused_talents", "unused_generics", "unused_talents_types"}
+	local start = {}
+	for _, kind in ipairs(kinds) do start[kind] = golem[kind] end
+	for level = 2, 50 do
+		golem.level = level
+		golem:no_points_on_levelup()
+	end
+	for _, kind in ipairs(kinds) do lu.assertTrue(golem[kind] > start[kind], kind) end
 end
 
 function tests.test_others_keep_the_stock_golem()
@@ -68,10 +90,12 @@ end
 function tests.test_only_tinker_gnome_golems_can_use_tinkers()
 	local golem = invoke(gnome("Tinker Gnome"))
 	lu.assertEquals(golem.can_tinker, {steamtech = 1})
+	lu.assertTrue(golem.inscription_restrictions["inscriptions/implants"])
 	lu.assertEquals(golem.levels, {T_STEAM_POOL = 1}) -- no free Steamsaw Mastery
 
 	golem = invoke(gnome("Garden Gnome"))
 	lu.assertNil(golem.can_tinker)
+	lu.assertTrue(golem.inscription_restrictions["inscriptions/infusions"])
 	lu.assertEquals(golem.levels, {})
 end
 
@@ -82,8 +106,8 @@ function tests.test_golem_power_gives_and_takes_steamsaw_mastery_point_for_point
 
 	power.on_unlearn(master, power)
 	power.on_unlearn(master, power)
-	master.last_point = true
 	power.on_unlearn(master, power)
+	lu.assertNil(master.alchemy_golem) -- ToME's own part still ran
 	lu.assertEquals(golem.levels.T_STEAMSAW_MASTERY, 0)
 end
 
@@ -91,6 +115,7 @@ function tests.test_golem_power_gives_nobody_else_steamsaw_mastery()
 	for name, descriptor in pairs{other_gnome = gnome("Iron Gnome"), npc_without_descriptor = false} do
 		local golem, master, power = invoke(descriptor or nil)
 		power.on_learn(master, power)
+		lu.assertEquals(master.power, 1, name) -- without this, no alchemist would get a golem
 		power.on_unlearn(master, power)
 		lu.assertNil(golem.levels.T_STEAMSAW_MASTERY, name)
 	end
