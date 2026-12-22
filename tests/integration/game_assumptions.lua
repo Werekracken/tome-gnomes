@@ -1,5 +1,6 @@
--- What the addon takes for granted about ToME and its DLCs. Run these after every ToME update.
--- They fail where the game, or a DLC they need, isn't installed.
+-- What the addon takes for granted about ToME and its DLCs. A failure means ToME changed something the
+-- addon relies on, or that the game or a DLC isn't installed. Runs in the integration suite only.
+-- Run these after every ToME update.
 
 local lu = require "vendor.luaunit"
 local engine = require "support.engine"

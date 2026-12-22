@@ -1,6 +1,6 @@
 -- What should happen to tinkers when the player equips their golem ("Interact with the Golem"),
 -- where the items come from the player's inventory but the golem wears them.
--- run.lua runs these in both suites: unit (simple stubs) and integration (ToME's own functions).
+-- Runs in both suites: unit (on simple stubs) and integration (on ToME's own functions). See run.lua.
 
 local lu = require "vendor.luaunit"
 

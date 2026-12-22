@@ -8,7 +8,7 @@ local inventory = require "support.inventory"
 
 local suites = {
 	unit = {"unit.golem", "unit.visuals", "unit.birth", "unit.talents"},
-	integration = {"integration.game"},
+	integration = {"integration.game_assumptions"},
 }
 
 -- Scenarios run in both suites: on a short imitation of ToME's code, and on ToME's own.
