@@ -21,6 +21,7 @@
     - [Level up points](#level-up-points)
     - [But wait, there's more](#but-wait-theres-more)
   - [Comments](#comments)
+  - [Testing](#testing)
   - [Changelog](#changelog)
 
 ---
@@ -164,6 +165,10 @@ A good amount of the gnomish alchemist golem changes were inspired by the "Golem
 The intent with the golems is to have a fun variant and potentially more useful in the mid and late game, and it fits with the gnome theme of cunning and tools.
 
 I'm aware there is another addon named "Let there be gnomes" which was last updated in 2015, but this addon has nothing to do with it. Having never tried that addon I have no idea if there would be compatibility issues if you loaded them both (if you even could load a race addon that hasn't been updated in 6 years /shrug).
+
+## Testing
+
+See [TESTING.md](TESTING.md) for how the addon is tested and how to run the checks.
 
 ## Changelog
 
