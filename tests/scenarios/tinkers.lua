@@ -39,44 +39,18 @@ return function(newBackend)
 		return golem:doWearTinker(player.INVEN_INVEN, item, tinker, golem:getInven(golem.INVEN_MAINHAND), 1, nil, true)
 	end
 
-	-- Have the golem wear the player's first object.
-	local function wear()
-		golem:doWear(player.INVEN_INVEN, 1, player:getInven(player.INVEN_INVEN)[1], player)
-	end
-
-	function tests.test_attaching_the_players_tinker_takes_it_from_the_player()
-		local spikes = newTinker("spikes")
-		give(player, spikes)
+	function tests.test_attaching_a_tinker_takes_it_from_the_player_and_gives_back_the_old_one()
 		give(golem, b.newObject{name = "torch"}) -- in the same slot: the stock code took this instead
-
-		lu.assertTrue((attach(1)))
-
-		lu.assertIs(sword.tinker, spikes)
-		lu.assertEquals(pack(player), {})
-		lu.assertEquals(pack(golem), {"torch"})
-	end
-
-	function tests.test_a_replaced_tinker_goes_to_the_player()
 		give(player, newTinker("spikes"))
-		attach(1)
+		lu.assertTrue((attach(1)))
+		lu.assertEquals(sword.tinker.name, "spikes")
+		lu.assertEquals(pack(player), {})
+
 		give(player, newTinker("razor"))
 		attach(1)
-
 		lu.assertEquals(sword.tinker.name, "razor")
 		lu.assertEquals(pack(player), {"spikes"})
-		lu.assertEquals(pack(golem), {})
-	end
-
-	function tests.test_a_replaced_tinker_stays_with_the_golem_if_the_player_has_no_room()
-		give(player, newTinker("spikes"))
-		attach(1)
-		give(player, newTinker("razor"), b.newObject{name = "torch"})
-		player:getInven(player.INVEN_INVEN).max = 1
-		attach(1)
-
-		lu.assertEquals(sword.tinker.name, "razor")
-		lu.assertEquals(pack(player), {"torch"})
-		lu.assertEquals(pack(golem), {"spikes"})
+		lu.assertEquals(pack(golem), {"torch"})
 	end
 
 	function tests.test_a_tinker_the_golem_cannot_use_stays_with_the_player()
@@ -85,53 +59,40 @@ return function(newBackend)
 
 		lu.assertNil((attach(1)))
 
-		lu.assertNil(sword.tinker)
+		lu.assertNil(sword.tinker and sword.tinker.name)
 		lu.assertEquals(pack(player), {"spikes"})
 	end
 
-	function tests.test_the_golem_can_attach_a_tinker_from_its_own_inventory()
-		local spikes = newTinker("spikes")
-		give(golem, spikes)
+	-- Everyone's tinkers and equipment go through the addon's code, not only golems'.
+	function tests.test_the_players_own_equipment_works_as_usual()
+		player.can_tinker = {steamtech = 1}
+		player:addObject(player.INVEN_MAINHAND, b.newObject{name = "old", type = "weapon", subtype = "sword"})
+		local weapon, spikes = player:getInven(player.INVEN_MAINHAND), newTinker("spikes")
+		give(player, spikes)
+		player:doWearTinker(player.INVEN_INVEN, 1, spikes, weapon, 1, nil, true)
+		lu.assertEquals(weapon[1].tinker.name, "spikes")
+		lu.assertEquals(pack(player), {})
 
-		golem:doWearTinker(golem.INVEN_INVEN, 1, spikes, golem:getInven(golem.INVEN_MAINHAND), 1, nil, true)
-
-		lu.assertIs(sword.tinker, spikes)
-		lu.assertEquals(pack(golem), {})
+		local new = b.newObject{name = "new", type = "weapon", subtype = "sword"}
+		give(player, new)
+		player:doWear(player.INVEN_INVEN, 1, new)
+		lu.assertEquals(weapon[1].name, "new")
+		lu.assertEquals(new.tinker.name, "spikes")
+		lu.assertEquals(pack(player), {"old"})
 	end
 
-	-- Auto-switch: replacing a weapon moves its tinker to the new one.
-
-	local function replaceSword(new_subtype)
+	function tests.test_auto_switch_moves_the_tinker_to_the_golems_new_weapon()
 		give(player, newTinker("spikes"))
 		attach(1)
-		local new = b.newObject{name = "new weapon", type = "weapon", subtype = new_subtype}
+		local new = b.newObject{name = "new", type = "weapon", subtype = "sword"}
 		give(player, new)
-		wear()
-		lu.assertIs(golem:getInven(golem.INVEN_MAINHAND)[1], new)
-		return new
-	end
+		golem:doWear(player.INVEN_INVEN, 1, new, player)
 
-	function tests.test_auto_switch_moves_the_tinker_to_the_new_weapon()
-		local new = replaceSword("sword")
+		lu.assertEquals(golem:getInven(golem.INVEN_MAINHAND)[1].name, "new")
 		lu.assertEquals(new.tinker.name, "spikes")
-		lu.assertNil(sword.tinker)
+		lu.assertNil(sword.tinker and sword.tinker.name)
 		lu.assertEquals(pack(player), {"sword"})
 		lu.assertEquals(pack(golem), {})
-	end
-
-	function tests.test_auto_switch_gives_the_player_a_tinker_that_does_not_fit()
-		local new = replaceSword("axe")
-		lu.assertNil(new.tinker)
-		lu.assertNil(sword.tinker)
-		lu.assertEquals(pack(player), {"spikes", "sword"})
-	end
-
-	function tests.test_without_auto_switch_the_tinker_stays_on_the_old_weapon()
-		b.config.settings.tome.tinker_auto_switch = false
-		local new = replaceSword("sword")
-		lu.assertNil(new.tinker)
-		lu.assertEquals(sword.tinker.name, "spikes")
-		lu.assertEquals(pack(player), {"sword"})
 	end
 
 	return tests

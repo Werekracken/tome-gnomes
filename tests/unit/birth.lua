@@ -19,33 +19,36 @@ function tests.test_every_gnome_offered_exists_and_embers_ones_need_embers()
 	end
 end
 
-function tests.test_default_cosmetics_are_real_options()
-	for name, def in pairs(engine.loadBirth{embers = true}.subrace) do
-		for _, default in ipairs(def.default_cosmetics) do
-			local found = false
-			for _, option in ipairs(def.cosmetic_options[default[1]]) do found = found or option.name == default[2] end
-			lu.assertTrue(found, name..": "..default[2])
-		end
-	end
-end
-
-function tests.test_every_cosmetic_has_an_image_for_each_sex_that_can_choose_it()
-	local function check(sex, file)
-		local path = ("overload/data/gfx/shockbolt/player/halfling_%s/%s"):format(sex:lower(), file)
+function tests.test_every_cosmetic_has_an_image_and_every_default_is_an_option()
+	local function check(def, sex, file)
+		local tile = def.copy.moddable_tile:gsub("#sex#", sex:lower())
+		local path = "overload/data/gfx/shockbolt/player/"..tile.."/"..file
 		local f = io.open(path, "rb")
 		lu.assertNotNil(f, "missing "..path)
 		f:close()
 	end
-	for _, sex in ipairs{"Female", "Male"} do
-		for _, def in pairs(engine.loadBirth{embers = true}.subrace) do
-			check(sex, def.copy.moddable_tile_base)
-			for _, options in pairs(def.cosmetic_options) do
+	for name, def in pairs(engine.loadBirth{embers = true}.subrace) do
+		local names = {}
+		for _, sex in ipairs{"Female", "Male"} do
+			check(def, sex, def.copy.moddable_tile_base)
+			for kind, options in pairs(def.cosmetic_options) do
 				for _, option in ipairs(options) do
-					if not option.only_for or option.only_for.sex == sex then check(sex, option.file..".png") end
+					names[kind..option.name] = true
+					if not option.only_for or option.only_for.sex == sex then check(def, sex, option.file..".png") end
 				end
 			end
 		end
+		for _, default in ipairs(def.default_cosmetics) do
+			lu.assertTrue(names[default[1]..default[2]], name..": "..default[2])
+		end
 	end
+end
+
+function tests.test_a_new_gnome_has_an_intro_and_can_use_every_equipment_slot()
+	local defs, _, equipdolls = engine.loadBirth()
+	local gnome = defs.race.Gnome
+	lu.assertIsString(engine.load("overload/data/texts/intro-"..gnome.copy.starting_intro..".lua", {}))
+	lu.assertEquals(engine.hiddenSlots(gnome.body, equipdolls[gnome.copy.equipdoll]), {})
 end
 
 function tests.test_gnomes_can_be_played_in_campaigns_that_limit_races()
@@ -84,6 +87,7 @@ function tests.test_gnomes_start_in_kruk_in_the_embers_campaign()
 	orcs.copy.before_starting_zone(orc)
 
 	lu.assertEquals(gnome.starting_zone, "orcs+town-kruk")
+	lu.assertEquals(gnome.faction, "kruk-pride") -- otherwise the town attacks them
 	lu.assertNil(orc.starting_zone)
 	lu.assertEquals(#checked, 2) -- the campaign's own check still runs
 end

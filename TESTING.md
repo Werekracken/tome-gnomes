@@ -4,8 +4,11 @@ How this addon is tested and why. It's also a starting point for testing other T
 
 ## Intent
 
-A small number of tests that catch a lot for little upkeep. A test earns its place if it would catch a bug that Luacheck can't, that's easy to miss while playing, and that players would notice.
+The most coverage and impact from a small number of tests. Each test should protect something that matters to players, ideally several things at once, and cost little to keep up to date.
 
+- **Cover what the addon is for first:** it loads, gnomes can be created and played, and their talents and golems work.
+- **Then what could spoil a game:** errors, lost or copied items, and changes that reach characters who aren't gnomes.
+- **Skip** rare cases with little effect, and anything another test already covers.
 - **Test behavior:** an item changes hands without being copied or lost, a talent's bonus goes only to the actors it's meant for.
 - **Don't test data:** repeating a race's stat bonuses or a talent's tooltip in a test only means editing them twice.
 - **Leave to playtesting:** how things look, balance, and full character creation.
@@ -58,7 +61,7 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 
 **Check the stubs against the game.** The danger with stubs is that ToME changes, they don't, and the tests keep passing. So:
 
-- The integration tests check what the addon takes for granted: function arguments, talent and tree names, image folders.
+- The integration tests check what the addon takes for granted: function arguments, talent and tree names, starting zones and quests, image folders.
 - When the addon wraps a complicated ToME function, its tests are written once, as scenarios in `tests/scenarios`, and run twice: on a short imitation of that function (unit), and on ToME's own code (integration). If the imitation goes stale, the two disagree.
 
 **Read the game's files, don't start the game.** ToME's archives (`.team`, `.teae`, `.teaac`) are zip files. `tests/support/gamecode.lua` reads single files from them with Windows' own `tar`, and can compile individual ToME functions to run in a test. No game code is copied into this repo.
@@ -77,9 +80,10 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 
 ## Adding a test
 
-1. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`.
-2. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting. The exception is a short imitation of those rules whose scenarios also run on ToME's own code, as in `tests/scenarios`.
-3. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix.
+1. Check that it's worth having (see [Intent](#intent)). Often it's better to widen an existing test.
+2. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`.
+3. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting. The exception is a short imitation of those rules whose scenarios also run on ToME's own code, as in `tests/scenarios`.
+4. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix. If other tests already failed too, you may not need the new one.
 
 If integration tests fail after a ToME update, find out what changed:
 
@@ -93,9 +97,12 @@ Fix the addon and its stub together, then playtest that feature.
 1. **Copy as they are:** `tests/vendor`, `tests/support/gamecode.lua`, `Tools/Check.ps1` and `.github/workflows/tests.yml`. If the repo has an `actions.lock`, run `gh actions-lock` to update it.
 2. **Copy and trim:** `tests/run.lua`, `tests/support/engine.lua` and `.luacheckrc`. Keep only what that addon uses. If its Luacheck workflow passes `--no-global`, remove that. Copy `tests/support/inventory.lua` only if the addon changes how equipment works. The tests that use it, in `tests/scenarios/tinkers.lua`, are an example of scenarios that run twice. Without any scenarios, remove them from `tests/run.lua`.
 3. **Choose the tests.** Read the addon's code and its past bug fixes. Good candidates, best first:
-   - bugs that were already fixed once (regressions)
-   - ToME functions the addon wraps or replaces, including for actors it should leave alone
-   - every talent, tree, image or DLC class it refers to by name (one integration test can check them all)
+   - `init.lua` turns on every folder the addon uses, and its hooks load its files: if not, the addon silently does nothing
+   - what the addon is for, used the way a player would, such as casting each talent
+   - ToME functions the addon wraps or replaces, including that they still work for actors it should leave alone
+   - every talent, tree, zone, image or DLC class it refers to by name (one or two integration tests can check them all)
+   - bugs that were already fixed once, if they could come back and would matter to players
    - with and without each optional DLC
-4. **Stay small.** An addon with little logic may need only Luacheck and the names check.
-5. **Adapt this file** to that addon, keeping the intent and decisions unless there's a reason to differ.
+4. **Measure, then trim.** See which of the addon's lines no test runs, and break copies of the addon in realistic ways to see which tests notice. Cover important breakage that nothing catches, and drop tests that catch nothing the others don't. Don't aim for 100%.
+5. **Stay small.** An addon with little logic may need only Luacheck, the loading test and the names check.
+6. **Adapt this file** to that addon, keeping the intent and decisions unless there's a reason to differ.

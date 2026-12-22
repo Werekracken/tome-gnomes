@@ -7,7 +7,7 @@ local gamecode = require "support.gamecode"
 local inventory = require "support.inventory"
 
 local suites = {
-	unit = {"unit.golem", "unit.visuals", "unit.birth", "unit.talents"},
+	unit = {"unit.loading", "unit.golem", "unit.visuals", "unit.birth", "unit.talents"},
 	integration = {"integration.game_assumptions"},
 }
 
