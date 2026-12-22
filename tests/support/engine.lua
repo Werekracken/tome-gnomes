@@ -1,6 +1,7 @@
 -- The few pieces of ToME that the addon's files need in order to load outside the game.
 -- Keep it small: if a stub needs ToME's own rules to be useful, test against the real game code
--- instead (see gamecode.lua).
+-- instead (see gamecode.lua). The exception is an imitation whose scenarios also run on the real code
+-- (see inventory.lua).
 
 local M = {}
 

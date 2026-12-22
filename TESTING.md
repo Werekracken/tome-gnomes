@@ -78,7 +78,7 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 ## Adding a test
 
 1. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`.
-2. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting.
+2. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting. The exception is a short imitation of those rules whose scenarios also run on ToME's own code, as in `tests/scenarios`.
 3. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix.
 
 If integration tests fail after a ToME update, find out what changed:
