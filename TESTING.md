@@ -59,6 +59,8 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 
 **Fail loudly on anything missing.** Using a global with no stub is an error, not a silent `nil`.
 
+**Fail quickly, and say what broke.** LuaUnit's own text checks, such as `assertStrContains`, put the whole text in the failure message. For a large ToME file that takes minutes, which looks like a hang. So checks on ToME's text use `gamecode.assertHas`, which names only what's missing.
+
 **Check the stubs against the game.** The danger with stubs is that ToME changes, they don't, and the tests keep passing. So:
 
 - The integration tests check what the addon takes for granted: function arguments, talent and tree names, starting zones and quests, image folders.
@@ -81,7 +83,7 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 ## Adding a test
 
 1. Check that it's worth having (see [Intent](#intent)). Often it's better to widen an existing test.
-2. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`.
+2. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`. To check for something in ToME's text, use `gamecode.assertHas`.
 3. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting. The exception is a short imitation of those rules whose scenarios also run on ToME's own code, as in `tests/scenarios`.
 4. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix. If other tests already failed too, you may not need the new one.
 

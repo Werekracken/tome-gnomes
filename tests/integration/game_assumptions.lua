@@ -29,14 +29,14 @@ function tests.test_the_golem_talents_the_addon_wraps_still_work_the_same_way()
 		return assert(golemancy:match('\nnewTalent{%s*name = "'..name..'".-\n}'), "no talent "..name)
 	end
 
-	lu.assertStrContains(talent("Refit Golem"), "invoke_golem = function(self, t)")
-	lu.assertStrContains(talent("Refit Golem"), "self.alchemy_golem = ")
+	gamecode.assertHas(talent("Refit Golem"), "invoke_golem = function(self, t)", "Refit Golem")
+	gamecode.assertHas(talent("Refit Golem"), "self.alchemy_golem = ", "Refit Golem")
 	local power = talent("Golem Power")
-	lu.assertStrContains(power, "on_learn = function(self, t)")
-	lu.assertStrContains(power, "on_unlearn = function(self, t)")
+	gamecode.assertHas(power, "on_learn = function(self, t)", "Golem Power")
+	gamecode.assertHas(power, "on_unlearn = function(self, t)", "Golem Power")
 	-- The golem properties the addon recognizes it by.
-	lu.assertStrContains(golemancy, "is_alchemist_golem = 1")
-	lu.assertStrContains(golemancy, 'moddable_tile = "runic_golem"')
+	gamecode.assertHas(golemancy, "is_alchemist_golem = 1")
+	gamecode.assertHas(golemancy, 'moddable_tile = "runic_golem"')
 end
 
 function tests.test_every_talent_and_tree_the_addon_names_exists()
@@ -109,7 +109,7 @@ function tests.test_the_classes_with_a_special_start_still_have_one()
 		if lookup.type == "subclass" then
 			local class = births:match('\nnewBirthDescriptor%s*{%s*type = "subclass",%s*name = "'..lookup.name..'".-\n}')
 			lu.assertNotNil(class, lookup.name)
-			lu.assertStrContains(class, "class_start_check = ", nil, nil, lookup.name)
+			gamecode.assertHas(class, "class_start_check = ", lookup.name)
 			checked = checked + 1
 		end
 	end
