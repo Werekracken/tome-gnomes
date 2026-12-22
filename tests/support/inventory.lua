@@ -1,7 +1,7 @@
 -- Actors and objects with just enough inventory to move tinkers around, in two versions:
 --   simple()     a short imitation of ToME's doWear and doWearTinker, for the unit tests
 --   real(game)   ToME's own functions, for the integration tests
--- Both run the same scenarios (tinker_scenarios.lua), so the imitation can't drift from the game
+-- Both run the same scenarios (scenarios/tinkers.lua), so the imitation can't drift from the game
 -- without a test failing.
 
 local engine = require "support.engine"

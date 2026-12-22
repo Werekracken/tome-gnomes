@@ -1,10 +1,10 @@
 -- What should happen to tinkers when the player equips their golem ("Interact with the Golem"),
 -- where the items come from the player's inventory but the golem wears them.
--- Run by unit/tinkers.lua (simple stubs) and integration/tinkers.lua (ToME's own functions).
+-- run.lua runs these in both suites: unit (simple stubs) and integration (ToME's own functions).
 
 local lu = require "vendor.luaunit"
 
---- newBackend: a function returning one of the backends in inventory.lua.
+--- newBackend: a function returning one of the backends in support/inventory.lua.
 return function(newBackend)
 	local tests = {}
 	local b, player, golem, sword
