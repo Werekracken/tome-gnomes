@@ -59,15 +59,15 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 **Check the stubs against the game.** The danger with stubs is that ToME changes, they don't, and the tests keep passing. So:
 
 - The integration tests check what the addon takes for granted: function arguments, talent and tree names, image folders.
-- When the addon wraps a complicated ToME function, its tests are written once, as scenarios in `tests/support`, and run twice: on a short imitation of that function (unit), and on ToME's own code (integration). If the imitation goes stale, the two disagree.
+- When the addon wraps a complicated ToME function, its tests are written once, as scenarios in `tests/scenarios`, and run twice: on a short imitation of that function (unit), and on ToME's own code (integration). If the imitation goes stale, the two disagree.
 
-**Read the game, don't run it.** ToME's archives (`.team`, `.teae`, `.teaac`) are zip files. `tests/support/gamecode.lua` reads single files from them with Windows' own `tar`, and can compile individual ToME functions to run in a test. No game code is copied into this repo.
+**Read the game's files, don't start the game.** ToME's archives (`.team`, `.teae`, `.teaac`) are zip files. `tests/support/gamecode.lua` reads single files from them with Windows' own `tar`, and can compile individual ToME functions to run in a test. No game code is copied into this repo.
 
 ## Decisions
 
 | Decision | Why |
 |---|---|
-| LuaJIT, not Lua 5.3 or later | ToME embeds LuaJIT 2.0.2 (Lua 5.1). Other versions accept code that breaks in the game. |
+| LuaJIT, not Lua 5.3 or later | ToME embeds LuaJIT 2.0.2 (Lua 5.1). Lua 5.3 and later accept code that breaks in the game. |
 | LuaUnit, not busted | LuaUnit is one Lua file, kept in `tests/vendor`. busted needs LuaRocks and compiled modules, which is awkward on Windows. |
 | Luacheck lists ToME's globals in `.luacheckrc` | The `--no-global` option hides misspelled names such as `Talnets`. |
 | Integration tests are Windows only | That's where this addon is developed and played. Supporting Linux too would mean more code to maintain, and only `tests/support/gamecode.lua` would need to change if that's ever wanted. |
@@ -77,16 +77,21 @@ local actor = {learnTalent = function(_, id) table.insert(learned, id) end}
 
 ## Adding a test
 
-1. Add it to a file in `tests/unit` or `tests/integration`. List a new file in `tests/run.lua`.
-2. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting.
+1. Add it to a file in `tests/unit` or `tests/integration`. If it should run on both an imitation of a ToME function and the real one, add it to `tests/scenarios` instead. List a new file in `tests/run.lua`.
+2. If it needs a new stub, keep it to a few lines. If the stub would need ToME's own rules to be useful, run ToME's real function instead (`gamecode.functions`), or leave it to playtesting. The exception is a short imitation of those rules whose scenarios also run on ToME's own code, as in `tests/scenarios`.
 3. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix.
 
-If an integration test fails after a ToME update, it names what changed. Fix the addon and its stub together, then playtest that feature.
+If integration tests fail after a ToME update, find out what changed:
+
+- A failure in `game_assumptions` names it.
+- A failure in the tinker scenarios that the unit suite doesn't have means ToME's code no longer behaves like the imitation, or now uses something the tests don't stub.
+
+Fix the addon and its stub together, then playtest that feature.
 
 ## Using this in another addon
 
 1. **Copy as they are:** `tests/vendor`, `tests/support/gamecode.lua`, `Tools/Check.ps1` and `.github/workflows/tests.yml`. If the repo has an `actions.lock`, run `gh actions-lock` to update it.
-2. **Copy and trim:** `tests/run.lua`, `tests/support/engine.lua` and `.luacheckrc`. Keep only what that addon uses. If its Luacheck workflow passes `--no-global`, remove that. Copy `tests/support/inventory.lua` only if the addon changes how equipment works. The tests that use it, in `tests/support/tinker_scenarios.lua`, are an example of scenarios that run twice.
+2. **Copy and trim:** `tests/run.lua`, `tests/support/engine.lua` and `.luacheckrc`. Keep only what that addon uses. If its Luacheck workflow passes `--no-global`, remove that. Copy `tests/support/inventory.lua` only if the addon changes how equipment works. The tests that use it, in `tests/scenarios/tinkers.lua`, are an example of scenarios that run twice. Without any scenarios, remove them from `tests/run.lua`.
 3. **Choose the tests.** Read the addon's code and its past bug fixes. Good candidates, best first:
    - bugs that were already fixed once (regressions)
    - ToME functions the addon wraps or replaces, including for actors it should leave alone
