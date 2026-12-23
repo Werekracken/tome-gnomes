@@ -22,7 +22,7 @@ jobs:
       uses: leafo/gh-actions-luarocks@v6.1.1
     - name: Setup ‘luacheck’
       run: |
-        luarocks install luacheck
-        luarocks install lanes
+        luarocks install luacheck 1.2.0-1
+        luarocks install lanes 3.17.2-0
     - name: Run ‘luacheck’ linter
       run: luacheck -j$(nproc) .
