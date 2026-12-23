@@ -1,6 +1,6 @@
 # Testing
 
-How this addon is tested and why. It's also a starting point for testing other Tales of Maj'Eyal (ToME) addons: see [Using this in another addon](#using-this-in-another-addon).
+How this Tales of Maj'Eyal (ToME) addon is tested and why.
 
 ## Intent
 
@@ -93,18 +93,3 @@ If integration tests fail after a ToME update, find out what changed:
 - A failure in the tinker scenarios that the unit suite doesn't have means ToME's code no longer behaves like the imitation, or now uses something the tests don't stub.
 
 Fix the addon and its stub together, then playtest that feature.
-
-## Using this in another addon
-
-1. **Copy as they are:** `tests/vendor`, `tests/support/gamecode.lua`, `Tools/Check.ps1` and `.github/workflows/tests.yml`. If the repo has an `actions.lock`, run `gh actions-lock` to update it.
-2. **Copy and trim:** `tests/run.lua`, `tests/support/engine.lua` and `.luacheckrc`. Keep only what that addon uses. If its Luacheck workflow passes `--no-global`, remove that. Copy `tests/support/inventory.lua` only if the addon changes how equipment works. The tests that use it, in `tests/scenarios/tinkers.lua`, are an example of scenarios that run twice. Without any scenarios, remove them from `tests/run.lua`.
-3. **Choose the tests.** Read the addon's code and its past bug fixes. Good candidates, best first:
-   - `init.lua` turns on every folder the addon uses, and its hooks load its files: if not, the addon silently does nothing
-   - what the addon is for, used the way a player would, such as casting each talent
-   - ToME functions the addon wraps or replaces, including that they still work for actors it should leave alone
-   - every talent, tree, zone, image or DLC class it refers to by name (one or two integration tests can check them all)
-   - bugs that were already fixed once, if they could come back and would matter to players
-   - with and without each optional DLC
-4. **Measure, then trim.** See which of the addon's lines no test runs, and break copies of the addon in realistic ways to see which tests notice. Cover important breakage that nothing catches, and drop tests that catch nothing the others don't. Don't aim for 100%.
-5. **Stay small.** An addon with little logic may need only Luacheck, the loading test and the names check.
-6. **Adapt this file** to that addon, keeping the intent and decisions unless there's a reason to differ.
