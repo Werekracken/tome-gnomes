@@ -22,6 +22,8 @@
     - [But wait, there's more](#but-wait-theres-more)
   - [Comments](#comments)
   - [Testing](#testing)
+  - [AI disclosure](#ai-disclosure)
+  - [License](#license)
   - [Changelog](#changelog)
 
 ---
@@ -169,6 +171,14 @@ I'm aware there is another addon named "Let there be gnomes" which was last upda
 ## Testing
 
 See [TESTING.md](TESTING.md) for how the addon is tested and how to run the checks.
+
+## AI disclosure
+
+Sometimes AI assistance is used for code and documentation, but not for art or audio.
+
+## License
+
+The code is licensed under the [GNU GPL v3](LICENSE), the same license as ToME's.
 
 ## Changelog
 
